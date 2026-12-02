@@ -1,7 +1,7 @@
 # setup
 
 This repo holds the configuration of my personal machine: zsh, git, Ghostty,
-yazi and Claude Code. One command installs all of it.
+yazi, atc and Claude Code. One command installs all of it.
 
 ## Set up a new machine
 
@@ -16,7 +16,7 @@ You can run the installer again at any time. It is idempotent: a step that is
 already done does nothing. The installer does these steps:
 
 1. It installs homebrew if it is missing. Then it installs the brew packages
-   `ghostty`, `gh`, `yazi` and `git-delta`.
+   `ghostty`, `gh`, `yazi`, `git-delta` and `atc` (from `zgeoff/tap`).
 2. It installs oh-my-zsh if it is missing.
 3. It clones the custom zsh plugins that `zshrc` uses:
    `zsh-autosuggestions` and `zsh-syntax-highlighting`. The `git` and `z`
@@ -27,13 +27,18 @@ already done does nothing. The installer does these steps:
 6. It links `~/.config/ghostty/config` to `ghostty/config`.
 7. It links the yazi configuration into `~/.config/yazi`. Then it installs
    the yazi plugins again from `yazi/package.toml` (`ya pkg install`).
-8. It links every script in `bin/` into `~/.local/bin`. `zshrc` puts that
+8. It links `~/.config/atc/config.json` and `~/.config/atc/notify-session.sh`
+   to the files in `atc/`.
+9. It links every script in `bin/` into `~/.local/bin`. `zshrc` puts that
    folder on the PATH.
-9. It links the global Claude Code configuration into `~/.claude`:
-   `CLAUDE.md`, `settings.json`, `statusline.sh`, and each entry under
-   `claude/skills/`, `claude/agents/`, `claude/hooks/`, `claude/workflows/`
-   and `claude/commands/`.
-10. It runs `collapse-orca-hooks`. Orca writes eleven hooks into
+10. It links the global Claude Code configuration into `~/.claude`:
+    `CLAUDE.md`, `settings.json`, `statusline.sh`, and each entry under
+    `claude/skills/`, `claude/agents/`, `claude/hooks/`, `claude/workflows/`
+    and `claude/commands/`.
+11. It registers the `atc mcp` server in Claude Code for every project, so a
+    Claude session can start and drive other atc sessions. It skips this step
+    when `claude` is not installed yet.
+12. It runs `collapse-orca-hooks`. Orca writes eleven hooks into
     `settings.json`, and each one is a one-line blob of about 2.5 KB. The
     script makes each hook one readable line.
 
@@ -54,6 +59,9 @@ git/
   gitconfig-work      work identity, included from gitconfig on a condition
 ghostty/config        terminal configuration (theme, transparency, splits, keybinds)
 yazi/                 file manager configuration (pane ratio, keymap, theme, plugins)
+atc/                  → ~/.config/atc
+  config.json         spawn picker roots (~/pipelabs/repos), SessionState hook
+  notify-session.sh   macOS notification when a session is blocked or done
 bin/                  → ~/.local/bin
   create-wt           pull main, create .worktrees/<type>/<name>
   clean-wt            remove worktrees whose branch is merged into main

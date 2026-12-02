@@ -1,0 +1,41 @@
+{
+  "agents": {
+    "claude": {}
+  },
+  "sources": {
+    "dirs": {
+      "roots": ["~/pipelabs/repos"]
+    },
+    "github": {},
+    "git": {}
+  },
+  "hooks": {
+    "SessionState": [
+      {
+        "command": "~/.config/atc/notify-session.sh",
+        "directory": "~/pipelabs/repos"
+      }
+    ]
+  },
+  "leader": {
+    "code": 0,
+    "label": "^Space"
+  },
+  "restoreFleetOnRestart": true,
+  "animations": true,
+  "list": {
+    "grouping": "flat"
+  },
+  "workspaces": {
+    "gitTransports": [
+      "https",
+      "ssh"
+    ],
+    "root": null,
+    "cleanup": {
+      "enabled": true,
+      "check": "unpushed"
+    },
+    "targets": {}
+  }
+}

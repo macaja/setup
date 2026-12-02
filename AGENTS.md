@@ -20,6 +20,7 @@ setup/
 ├── git/                # gitconfig + gitconfig-work, linked to ~/.gitconfig and ~/.gitconfig-work
 ├── ghostty/config      # linked to ~/.config/ghostty/config
 ├── yazi/               # linked into ~/.config/yazi
+├── atc/                # config.json + notify-session.sh, linked into ~/.config/atc
 └── claude/             # global Claude Code configuration
     ├── CLAUDE.md       # linked to ~/.claude/CLAUDE.md (communication rules)
     ├── settings.json   # linked to ~/.claude/settings.json (model, permissions, hooks, plugins)

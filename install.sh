@@ -17,11 +17,12 @@ BREW_BIN="$([ -x /opt/homebrew/bin/brew ] && echo /opt/homebrew/bin/brew || echo
 eval "$("$BREW_BIN" shellenv)"
 grep -qs 'brew shellenv' "$HOME/.zprofile" || echo "eval \"\$($BREW_BIN shellenv zsh)\"" >> "$HOME/.zprofile"
 
-echo "==> brew packages (ghostty, gh, yazi, git-delta)"
+echo "==> brew packages (ghostty, gh, yazi, git-delta, atc)"
 brew list --cask ghostty >/dev/null 2>&1 || brew install --cask ghostty
 brew list gh >/dev/null 2>&1 || brew install gh
 brew list yazi >/dev/null 2>&1 || brew install yazi
 brew list git-delta >/dev/null 2>&1 || brew install git-delta
+brew list atc >/dev/null 2>&1 || brew install zgeoff/tap/atc
 
 echo "==> oh-my-zsh"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
@@ -55,6 +56,11 @@ ln -sfn "$REPO_DIR/yazi/theme.toml" "$HOME/.config/yazi/theme.toml"
 # reinstall plugins listed in package.toml
 ya pkg install
 
+echo "==> atc config (repo roots, notification hook)"
+mkdir -p "$HOME/.config/atc"
+ln -sfn "$REPO_DIR/atc/config.json" "$HOME/.config/atc/config.json"
+ln -sfn "$REPO_DIR/atc/notify-session.sh" "$HOME/.config/atc/notify-session.sh"
+
 echo "==> claude config"
 mkdir -p "$HOME/.claude/skills" "$HOME/.claude/agents" "$HOME/.claude/hooks" "$HOME/.claude/workflows" "$HOME/.claude/commands"
 ln -sfn "$REPO_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
@@ -81,6 +87,11 @@ done
 for command in "$REPO_DIR"/claude/commands/*.md; do
   ln -sfn "$command" "$HOME/.claude/commands/$(basename "$command")"
 done
+
+echo "==> atc MCP server for Claude Code (user scope)"
+if command -v claude >/dev/null 2>&1; then
+  claude mcp get atc >/dev/null 2>&1 || claude mcp add --scope user atc -- atc mcp
+fi
 
 echo "==> collapse orca's inlined hook blobs in settings.json"
 # Orca rewrites settings.json on update and re-inlines a 2.5 KB one-liner into
