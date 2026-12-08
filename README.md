@@ -16,7 +16,9 @@ You can run the installer again at any time. It is idempotent: a step that is
 already done does nothing. The installer does these steps:
 
 1. It installs homebrew if it is missing. Then it installs the brew packages
-   `ghostty`, `gh`, `yazi`, `git-delta` and `atc` (from `zgeoff/tap`).
+   `ghostty`, `gh`, `yazi`, `git-delta`, `atc` (from `zgeoff/tap`) and
+   `terminal-notifier`. macOS asks once to allow notifications from
+   `terminal-notifier`: allow them in System Settings → Notifications.
 2. It installs oh-my-zsh if it is missing.
 3. It clones the custom zsh plugins that `zshrc` uses:
    `zsh-autosuggestions` and `zsh-syntax-highlighting`. The `git` and `z`
@@ -61,7 +63,7 @@ ghostty/config        terminal configuration (theme, transparency, splits, keybi
 yazi/                 file manager configuration (pane ratio, keymap, theme, plugins)
 atc/                  → ~/.config/atc
   config.json         spawn picker roots (~/pipelabs/repos), SessionState hook
-  notify-session.sh   macOS notification when a session is blocked or done
+  notify-session.sh   notification when a session waits for you or ends a turn; a click opens Ghostty
 bin/                  → ~/.local/bin
   create-wt           pull main, create .worktrees/<type>/<name>
   clean-wt            remove worktrees whose branch is merged into main

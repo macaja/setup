@@ -4,7 +4,7 @@
   },
   "sources": {
     "dirs": {
-      "roots": ["~/pipelabs/repos"]
+      "roots": ["~/pipelabs/repos", "~/pipelabs/repos/pdview"]
     },
     "github": {},
     "git": {}

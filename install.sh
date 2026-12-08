@@ -17,12 +17,13 @@ BREW_BIN="$([ -x /opt/homebrew/bin/brew ] && echo /opt/homebrew/bin/brew || echo
 eval "$("$BREW_BIN" shellenv)"
 grep -qs 'brew shellenv' "$HOME/.zprofile" || echo "eval \"\$($BREW_BIN shellenv zsh)\"" >> "$HOME/.zprofile"
 
-echo "==> brew packages (ghostty, gh, yazi, git-delta, atc)"
+echo "==> brew packages (ghostty, gh, yazi, git-delta, atc, terminal-notifier)"
 brew list --cask ghostty >/dev/null 2>&1 || brew install --cask ghostty
 brew list gh >/dev/null 2>&1 || brew install gh
 brew list yazi >/dev/null 2>&1 || brew install yazi
 brew list git-delta >/dev/null 2>&1 || brew install git-delta
 brew list atc >/dev/null 2>&1 || brew install zgeoff/tap/atc
+brew list terminal-notifier >/dev/null 2>&1 || brew install terminal-notifier
 
 echo "==> oh-my-zsh"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
