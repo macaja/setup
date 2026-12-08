@@ -42,7 +42,7 @@ sidebar.
   worktree id.
 - Several plausible matches: ask which one, listing display name and path for each.
 - No match: ask whether to create it. If yes, invoke the `worktree-creation` skill and
-  create it with `command create-wt <type>/<name>` from the main checkout's root — never
+  create it with `~/.claude/skills/worktree-creation/scripts/create-wt <type>/<name>` from the main checkout's root — never
   `<orca> worktree create`, which names the branch after the GitHub username. The script
   prints the new path; then re-run `<orca> worktree list --json` and take the `id` of the
   entry whose `path` matches it.

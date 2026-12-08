@@ -62,25 +62,25 @@ mkdir -p "$HOME/.config/atc"
 ln -sfn "$REPO_DIR/atc/config.json" "$HOME/.config/atc/config.json"
 ln -sfn "$REPO_DIR/atc/notify-session.sh" "$HOME/.config/atc/notify-session.sh"
 
+echo "==> personal skills (github.com/macaja/skills → ~/personal/skills)"
+SKILLS_DIR="$HOME/personal/skills"
+[ -d "$SKILLS_DIR" ] || git clone https://github.com/macaja/skills.git "$SKILLS_DIR"
+
 echo "==> claude config"
-mkdir -p "$HOME/.claude/skills" "$HOME/.claude/agents" "$HOME/.claude/hooks" "$HOME/.claude/workflows" "$HOME/.claude/commands"
+mkdir -p "$HOME/.claude/skills" "$HOME/.claude/workflows" "$HOME/.claude/commands"
 ln -sfn "$REPO_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 ln -sfn "$REPO_DIR/claude/settings.json" "$HOME/.claude/settings.json"
 ln -sfn "$REPO_DIR/claude/statusline.sh" "$HOME/.claude/statusline.sh"
+# the output style is the plain-writing skill from the personal skills repo
+mkdir -p "$HOME/.claude/output-styles"
+ln -sfn "$SKILLS_DIR/plain-writing/SKILL.md" "$HOME/.claude/output-styles/plain-writing.md"
 mkdir -p "$HOME/.local/bin"
 for script in "$REPO_DIR"/bin/*; do
   ln -sfn "$script" "$HOME/.local/bin/$(basename "$script")"
 done
-for skill in "$REPO_DIR"/claude/skills/*/; do
+for skill in "$SKILLS_DIR"/*/; do
+  [ -f "$skill/SKILL.md" ] || continue
   ln -sfn "${skill%/}" "$HOME/.claude/skills/$(basename "$skill")"
-done
-for agent in "$REPO_DIR"/claude/agents/*.md; do
-  [ -e "$agent" ] || continue
-  ln -sfn "$agent" "$HOME/.claude/agents/$(basename "$agent")"
-done
-for hook in "$REPO_DIR"/claude/hooks/*; do
-  [ -e "$hook" ] || continue
-  ln -sfn "$hook" "$HOME/.claude/hooks/$(basename "$hook")"
 done
 for workflow in "$REPO_DIR"/claude/workflows/*.js; do
   ln -sfn "$workflow" "$HOME/.claude/workflows/$(basename "$workflow")"
