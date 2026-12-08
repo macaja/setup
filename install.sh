@@ -40,9 +40,8 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 echo "==> zshrc"
 ln -sfn "$REPO_DIR/zsh/zshrc" "$HOME/.zshrc"
 
-echo "==> git config (delta pager, prdiff alias, work/personal identity)"
+echo "==> git config (delta pager, prdiff alias; ~/.gitconfig-local holds this machine's extras)"
 ln -sfn "$REPO_DIR/git/gitconfig" "$HOME/.gitconfig"
-ln -sfn "$REPO_DIR/git/gitconfig-work" "$HOME/.gitconfig-work"
 
 echo "==> ghostty config"
 mkdir -p "$HOME/.config/ghostty"
@@ -57,30 +56,26 @@ ln -sfn "$REPO_DIR/yazi/theme.toml" "$HOME/.config/yazi/theme.toml"
 # reinstall plugins listed in package.toml
 ya pkg install
 
-echo "==> atc config (repo roots, notification hook)"
+echo "==> atc config (notification hook; repo roots are per machine)"
 mkdir -p "$HOME/.config/atc"
-ln -sfn "$REPO_DIR/atc/config.json" "$HOME/.config/atc/config.json"
+# the repo roots differ on each machine, so config.json is a local copy, not a link
+[ -e "$HOME/.config/atc/config.json" ] || cp "$REPO_DIR/atc/config.example.json" "$HOME/.config/atc/config.json"
 ln -sfn "$REPO_DIR/atc/notify-session.sh" "$HOME/.config/atc/notify-session.sh"
 
-echo "==> personal skills (github.com/macaja/skills → ~/personal/skills)"
-SKILLS_DIR="$HOME/personal/skills"
-[ -d "$SKILLS_DIR" ] || git clone https://github.com/macaja/skills.git "$SKILLS_DIR"
-
 echo "==> claude config"
-mkdir -p "$HOME/.claude/skills" "$HOME/.claude/workflows" "$HOME/.claude/commands"
+mkdir -p "$HOME/.claude/skills" "$HOME/.claude/output-styles" "$HOME/.claude/workflows" "$HOME/.claude/commands"
 ln -sfn "$REPO_DIR/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 ln -sfn "$REPO_DIR/claude/settings.json" "$HOME/.claude/settings.json"
 ln -sfn "$REPO_DIR/claude/statusline.sh" "$HOME/.claude/statusline.sh"
-# the output style is the plain-writing skill from the personal skills repo
-mkdir -p "$HOME/.claude/output-styles"
-ln -sfn "$SKILLS_DIR/plain-writing/SKILL.md" "$HOME/.claude/output-styles/plain-writing.md"
 mkdir -p "$HOME/.local/bin"
 for script in "$REPO_DIR"/bin/*; do
   ln -sfn "$script" "$HOME/.local/bin/$(basename "$script")"
 done
-for skill in "$SKILLS_DIR"/*/; do
-  [ -f "$skill/SKILL.md" ] || continue
+for skill in "$REPO_DIR"/skills/*/; do
   ln -sfn "${skill%/}" "$HOME/.claude/skills/$(basename "$skill")"
+done
+for style in "$REPO_DIR"/claude/output-styles/*.md; do
+  ln -sfn "$style" "$HOME/.claude/output-styles/$(basename "$style")"
 done
 for workflow in "$REPO_DIR"/claude/workflows/*.js; do
   ln -sfn "$workflow" "$HOME/.claude/workflows/$(basename "$workflow")"

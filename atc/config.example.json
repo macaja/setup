@@ -4,7 +4,7 @@
   },
   "sources": {
     "dirs": {
-      "roots": ["~/pipelabs/repos", "~/pipelabs/repos/pdview"]
+      "roots": []
     },
     "github": {},
     "git": {}
@@ -12,8 +12,7 @@
   "hooks": {
     "SessionState": [
       {
-        "command": "~/.config/atc/notify-session.sh",
-        "directory": "~/pipelabs/repos"
+        "command": "~/.config/atc/notify-session.sh"
       }
     ]
   },

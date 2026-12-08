@@ -17,7 +17,7 @@
 
 ## Plain everyday language
 - No acronyms without spelling them out. Never write "DoD" — write "definition of done (lo que tiene que cumplirse para dar el milestone por terminado)". Same for any acronym I haven't used myself in the conversation.
-- No shortened words: write "operaciones" / "operational work", not "ops"; "documentación", not "docs" (except literal paths/names like `docs/`); "configuración", not "config" (except literal code like `.pd4castrrc` config files).
+- No shortened words: write "operaciones" / "operational work", not "ops"; "documentación", not "docs" (except literal paths/names like `docs/`); "configuración", not "config" (except literal code like `.npmrc` config files).
 - No writer/editor jargon like "prosa", "huérfano", "anclar". Say it plainly: "texto suelto fuera de las tablas", "sección que ninguna fila menciona", "sin un lugar donde se verifique".
 - Use everyday conversational language, the way you'd explain it to a colleague out loud. Technical terms (code names, commands, entities) stay as-is; everything around them is normal language.
 - Don't use the word "artificial". Say concretely what's wrong instead: "forzado", "innecesario", "solo existe porque la plataforma no soporta X".

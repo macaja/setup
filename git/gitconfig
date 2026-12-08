@@ -2,12 +2,10 @@
 	name = Mauricio
 	email = cardonajaramillomauricio@gmail.com
 
-# work identity for pipelabs repos, matched by remote URL (ssh or https)
-# so it works on any machine regardless of folder layout
-[includeIf "hasconfig:remote.*.url:git@github.com:pipelabs/**"]
-	path = ~/.gitconfig-work
-[includeIf "hasconfig:remote.*.url:https://github.com/pipelabs/**"]
-	path = ~/.gitconfig-work
+# configuration of this machine only, such as a work identity; not in this repo.
+# git skips the include when the file does not exist.
+[include]
+	path = ~/.gitconfig-local
 
 [core]
     pager = delta

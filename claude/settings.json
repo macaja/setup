@@ -21,6 +21,7 @@
     ]
   },
   "model": "opus",
+  "advisorModel": "fable",
   "statusLine": {
     "type": "command",
     "command": "bash \"$HOME/.claude/statusline.sh\""
@@ -45,8 +46,7 @@
   "autoMode": {
     "soft_deny": [
       "$defaults",
-      "Bash(aws-vault exec pd4castr-prod:*)",
-      "Bash(aws-vault exec pd4castr-staging:*)"
+      "Bash(aws-vault exec *prod*)"
     ]
   }
 }
