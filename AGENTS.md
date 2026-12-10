@@ -28,7 +28,7 @@ setup/
     ├── settings.json   # linked to ~/.claude/settings.json (model, permissions, output style)
     ├── statusline.sh   # statusline: folder + branch + model + context, one color per session
     ├── output-styles/  # each .md linked into ~/.claude/output-styles/ (plain-writing → ../../skills/plain-writing/SKILL.md)
-    ├── workflows/      # each .js linked into ~/.claude/workflows/ (plan-feature, review-plan, review-loop)
+    ├── workflows/      # each .js linked into ~/.claude/workflows/ (plan-feature, adversarial-review, review-loop)
     └── commands/       # each file linked into ~/.claude/commands/ (slash commands: handoff)
 ```
 

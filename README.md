@@ -104,10 +104,14 @@ that runs on each prompt. A hook adds its text again on every message.
 These scripts are for `/workflows`. Each one sends work out to a group of
 subagents:
 
-- `plan-feature.js` writes an implementation plan for a feature branch. Then
-  it gives the plan to `review-plan`.
-- `review-plan.js` compares a plan with the tech design and the real code.
-  It fixes the problems that block the work.
+- `plan-feature.js` writes an implementation plan for a feature branch. It
+  gives the plan to `adversarial-review` only when you pass `review: true`.
+- `adversarial-review.js` tries to break a plan or a GitHub issue. Three
+  lenses look for faults: alignment with the tech design, the real code, and
+  the risk that it fails once built. A skeptic checks each finding and drops
+  the invented ones. The result gives each finding a severity (blocker, major,
+  minor, nit) and a verdict: pass, pass-with-fixes, blocked or incomplete.
+  With `fix: true`, it also corrects the plan file.
 - `review-loop.js` is the shared loop of review, fix and review again. Other
   review workflows call it.
 

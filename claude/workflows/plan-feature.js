@@ -1,9 +1,9 @@
 export const meta = {
   name: 'plan-feature',
   description:
-    'Plan a feature end to end: a Fable planner reads the tech design and the codebase and writes an implementation plan named after the feature branch, then the review-plan workflow reviews it (design alignment + code reality) and fixes blocking findings. The plan stays a local file. Returns a digest — never starts executing the plan.',
+    'Plan a feature end to end: a Fable planner reads the tech design and the codebase and writes an implementation plan named after the feature branch, and stops there. Only with review: true does it then hand the plan to the adversarial-review workflow, which reviews it (design alignment, code reality, failure risk), gives a verdict, and fixes the blockers and major findings. The plan stays a local file. Returns a digest — never starts executing the plan.',
   whenToUse:
-    'Run when a feature needs a fresh implementation plan. Pass args: { feature: string, branch: string, designDocs?: string[], planDir?: string, base?: string }. Before planning, the checkout this session runs in fetches origin/<base> (default main) and merges it, so the planner reads current code; the run stops if that checkout has uncommitted changes or the merge conflicts. feature is the full task context (deliverable, ticket/epic refs, agreed decisions); branch is the feat branch name — the plan file is named after it (slashes become dashes). The finished plan stays a local file. If a plan already exists, run review-plan instead. After it returns, report the digest to the user and WAIT for orders — do NOT ask to execute the plan; the user will say when.',
+    'Run when a feature needs a fresh implementation plan. Pass args: { feature: string, branch: string, designDocs?: string[], planDir?: string, base?: string, review?: boolean }. review defaults to false: pass true only when the user asks for an adversarial review, because it adds several opus agents and minutes to the run. Before planning, the checkout this session runs in fetches origin/<base> (default main) and merges it, so the planner reads current code; the run stops if that checkout has uncommitted changes or the merge conflicts. feature is the full task context (deliverable, ticket/epic refs, agreed decisions); branch is the feat branch name — the plan file is named after it (slashes become dashes). The finished plan stays a local file. If a plan already exists and the user wants it reviewed, run adversarial-review instead. After it returns, report the digest to the user (with review: true, also the review verdict, afterFix and unresolvedBlockers) and WAIT for orders — do NOT ask to execute the plan; the user will say when.',
   phases: [
     {
       title: 'Sync',
@@ -14,7 +14,7 @@ export const meta = {
     {
       title: 'Plan',
       detail:
-        'fable (medium effort) reads the design docs and codebase, writes the plan file, then hands off to the review-plan workflow (see its meta for reviewer models and efforts)',
+        'fable (medium effort) reads the design docs and codebase, writes the plan file; only with review: true it then hands off to the adversarial-review workflow (see its meta for reviewer models and efforts)',
       model: 'fable',
     },
   ],
@@ -23,7 +23,7 @@ export const meta = {
 const a = typeof args === 'string' ? JSON.parse(args) : args;
 if (!a || !a.feature || !a.branch) {
   throw new Error(
-    'plan-feature requires args: { feature: string, branch: string, designDocs?: string[], planDir?: string, base?: string }',
+    'plan-feature requires args: { feature: string, branch: string, designDocs?: string[], planDir?: string, base?: string, review?: boolean }',
   );
 }
 // Workflow scripts run sandboxed without Node APIs, so process may not exist at
@@ -38,6 +38,7 @@ const {
   designDocs = [],
   planDir = `${HOME}/.claude/plans`,
   base = 'main',
+  review: runReview = false,
 } = a;
 // The local base branch can lag origin, so the planner reads a checkout that
 // already contains the remote-tracking ref.
@@ -149,11 +150,16 @@ if (!plan) {
 if (plan.status === 'blocked') {
   return { status: 'plan-blocked', reason: plan.blockedReason };
 }
-log(`Plan written to ${planPath} — handing off to review-plan`);
+if (!runReview) {
+  log(`Plan written to ${planPath}`);
+  return { status: 'planned', planPath, digest: plan.digest };
+}
+log(`Plan written to ${planPath} — handing off to adversarial-review`);
 
-const review = await workflow('review-plan', {
+const review = await workflow('adversarial-review', {
   planPath,
   designDocs: plan.sources,
+  fix: true,
 });
 
 return {
