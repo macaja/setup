@@ -108,7 +108,7 @@ Run `<orca> worktree ps --json` and look at the target worktree's `agents` array
 If a Claude agent is already live there, open a fresh tab rather than interrupting it:
 
 ```
-<orca> terminal create --worktree id:<repoId>::<targetPath> --title <slug> --command "claude --permission-mode acceptEdits" --json
+<orca> terminal create --worktree id:<repoId>::<targetPath> --title <slug> --command "claude --permission-mode auto" --json
 ```
 
 If nothing is running there, the same `terminal create` call applies.
