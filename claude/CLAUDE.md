@@ -54,3 +54,9 @@ Two only, and not on every line:
 # Subagents
 
 - Do not spawn subagents unless I ask. When I do, pass an explicit `model` (never Fable).
+
+# Worktrees
+
+- Sessions start on the repo's main checkout. Reading, searching and answering questions happen there.
+- Before the first edit to a tracked file, create a worktree with the `worktree-creation` skill and move the session into it. Never edit, commit or switch branches in the main checkout.
+- One worktree per change. Reuse a worktree only when continuing the same branch.
