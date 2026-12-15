@@ -1,14 +1,14 @@
 export const meta = {
   name: 'adversarial-review',
   description:
-    'Adversarial review of an implementation plan or a GitHub issue: three lenses look for what is wrong (design alignment, code reality, failure risk), a skeptic verifies every finding and drops the invented ones, and the run returns each surviving finding with a severity and a verdict: pass, pass-with-fixes, blocked or incomplete. With fix: true it also edits the plan file to resolve the blockers. Never starts executing the plan.',
+    'Adversarial review of an implementation plan or a GitHub issue: four lenses look for what is wrong (design alignment, code reality, failure risk) and for what the plan carries without need (surplus and vision, against the Vision section of AGENTS.md), a skeptic verifies every finding and drops the invented ones, and the run returns each surviving finding with a severity and a verdict: pass, pass-with-fixes, blocked or incomplete. With fix: true it also edits the plan file to resolve the blockers. Never starts executing the plan.',
   whenToUse:
-    'Run on a plan file (e.g. ~/.claude/plans/<name>.md) or on a GitHub issue before building it, or call it via workflow() from plan-feature. Pass args: { planPath?: string, issue?: string | number, designDocs?: string[], fix?: boolean, models?: { design?, code?, risk?, verifier?, fixer? } }. Give planPath or issue, not both. issue is a number or a URL, read with gh issue view; an issue is never edited, so fix applies only to planPath. Without designDocs, the design lens looks for the design the plan cites, and for an issue it is skipped. The verdict describes the plan before any fix; when fix ran, report afterFix and unresolvedBlockers beside it. After it returns, report the verdict and the findings to the user and WAIT for orders: do not start executing the plan.',
+    'Run on a plan file (e.g. ~/.claude/plans/<name>.md) or on a GitHub issue before building it, or call it via workflow() from plan-feature. Pass args: { planPath?: string, issue?: string | number, designDocs?: string[], fix?: boolean, models?: { design?, code?, risk?, surplus?, verifier?, fixer? } }. Give planPath or issue, not both. issue is a number or a URL, read with gh issue view; an issue is never edited, so fix applies only to planPath. Without designDocs, the design lens looks for the design the plan cites, and for an issue it is skipped. The verdict describes the plan before any fix; when fix ran, report afterFix and unresolvedBlockers beside it. After it returns, report the verdict and the findings to the user and WAIT for orders: do not start executing the plan.',
   phases: [
     {
       title: 'Review',
       detail:
-        'three lenses in parallel, read-only: design alignment (opus), code reality (sonnet), failure risk (opus)',
+        'four lenses in parallel, read-only: design alignment (opus), code reality (sonnet), failure risk (opus), surplus and vision (opus)',
       model: 'opus',
     },
     {
@@ -37,6 +37,7 @@ const models = {
   design: 'opus',
   code: 'sonnet',
   risk: 'opus',
+  surplus: 'opus',
   verifier: 'opus',
   fixer: 'opus',
   ...(a.models || {}),
@@ -46,8 +47,8 @@ const models = {
 // so the skeptic's opinion can explain the verdict but never contradict it.
 const SEVERITIES = ['blocker', 'major', 'minor', 'nit'];
 const SEVERITY_RULES = `Severity, pick exactly one:
-- blocker: building the plan as written fails, builds the wrong thing, contradicts the design, or breaks something that works today.
-- major: the plan can go ahead, but this will cause a real defect, rework or a missing test unless the plan changes first.
+- blocker: building the plan as written fails, builds the wrong thing, contradicts the design, breaks something that works today, or makes the platform depend on one model, customer or data provider against a goal in the Vision section of AGENTS.md.
+- major: the plan can go ahead, but this will cause a real defect, rework or a missing test unless the plan changes first; or the plan adds a mechanism, validation, flag, screen, compatibility path or abstraction its problem does not need, or builds something new where the repo already has one.
 - minor: worth fixing, small impact; a stale line number whose claim still holds is minor.
 - nit: wording or presentation only.`;
 
@@ -77,7 +78,7 @@ const FINDINGS_SCHEMA = {
           },
           failure: {
             type: 'string',
-            description: 'The concrete way it goes wrong if the plan is built as written',
+            description: 'The concrete way it goes wrong if the plan is built as written; for surplus, the cost the extra part adds (a path to maintain, a model the platform now depends on, a duplicate that drifts)',
           },
           suggestedFix: { type: 'string' },
         },
@@ -161,7 +162,7 @@ const designDocsBlock =
 
 const commonRules = `Read each file once, in full, with the Read tool. Issue independent reads as parallel tool calls in one turn: every extra turn re-sends the whole context.
 Use relative paths from the repo root in every tool call, except for the plan file itself.
-Every finding needs evidence you can point at and a concrete failure. A defense against an input the contract makes impossible, a hypothetical with no realistic trigger, a style preference, or scope the plan does not touch is not a finding.
+Every finding needs evidence you can point at and a concrete failure. A defense against an input the contract makes impossible, a hypothetical with no realistic trigger, a style preference, or scope the plan does not touch is not a finding. Surplus or coupling that a goal in the Vision section of AGENTS.md rules out is a finding, never a style preference.
 Respect any "decisiones acordadas"/"agreed decisions" section: those are user decisions, never findings. The one exception: when a decision rests on a fact the code shows to be false, report that fact.
 ${SEVERITY_RULES}
 Do NOT edit any file. Return findings only. Your final output is consumed by a script, not a human.`;
@@ -195,6 +196,23 @@ Verify against the current repo (the working tree you are in):
 - Every line reference (file.ts:123) still points at the code the plan says is there.
 - Every function, class, type, export or pattern the plan says exists ("patrón de X", "espejo de Y", "hereda de Z") exists with that shape.
 - Every assumption about current behaviour ("hoy X descarta Y", "el payload ya lleva Z") still holds.
+
+${commonRules}`,
+  },
+  {
+    key: 'surplus',
+    run: true,
+    prompt: `You are reviewing an implementation plan for SURPLUS AND FIT WITH THE VISION. The other reviewers look for what the plan misses. You look for what the plan carries without need, and for what it ties to one model.
+
+${target}
+
+Read AGENTS.md at the repo root first. When it has a "## Vision" section, its goals are your standard. Then read the code the plan touches. Look for:
+- Surplus: a validation, flag, option, screen, abstraction, compatibility path or second mechanism that the problem in front of the plan does not need. Say what to remove, and show that the plan still solves its problem without it.
+- Coupling: anything that makes the platform know about one model, customer or data provider, when it belongs in that model or outside the app.
+- Reinvention: a new pattern, library, helper, mock or term where the repo already has one. Cite the existing one by file:line.
+- Placement: code put in a shared package when it has one consumer.
+- Under-sizing: a plan that covers only today's request when the problem it describes is bigger.
+For these findings, the evidence is the plan section beside the goal or the existing code it conflicts with, and the failure is the cost of building it as written.
 
 ${commonRules}`,
   },
@@ -259,7 +277,7 @@ let verification = null;
 if (findings.length > 0) {
   phase('Verify');
   verification = await agent(
-    `You are the skeptic of an adversarial review. Three reviewers were told to find faults in a plan, so some of their findings are invented. Check every finding yourself and keep only the ones that hold.
+    `You are the skeptic of an adversarial review. Four reviewers were told to find faults in a plan, so some of their findings are invented. Check every finding yourself and keep only the ones that hold.
 
 ${target}
 ${designDocs.length > 0 ? `\n${designDocsBlock}\n` : ''}
@@ -267,6 +285,8 @@ For each finding:
 - Check its evidence against the repo, the design docs and the plan. Read the source; do not trust the reviewer's quote.
 - Default to refuted. Keep it only when the evidence holds and the failure it describes can happen.
 - Refute a defense against an input the contract makes impossible, a hypothetical with no realistic trigger, a style preference, a re-opened decision from an "agreed decisions" section, and scope the plan does not touch.
+- Surplus or coupling that a goal in the Vision section of AGENTS.md rules out is never a style preference. Keep a surplus finding when the plan still solves its problem without the part it names.
+- When one finding asks to add a defense and another asks to remove the same part, judge them against the Vision goals and keep one.
 - When two findings describe the same fault, keep the better one and mark the other with duplicateOf.
 - Set finalSeverity for each kept finding. You may raise or lower the reviewer's severity.
 
@@ -356,6 +376,7 @@ Plan file to edit: ${planPath}
 Rules:
 - Resolve each finding below by editing the plan file directly (Read, then Edit). Fix every blocker; fix a major when the fix is clear from the finding.
 - Preserve the plan's structure, language and any "decisiones acordadas"/"agreed decisions": those are user decisions, never change them.
+- When removing a part resolves a finding as well as adding one would, remove it. Read the Vision section of AGENTS.md at the repo root, when there is one, before you add anything to the plan.
 - If a finding needs a decision only the user can make, skip it with the reason "needs user decision: ...".
 - For each edit, return the plan text before and after, so the user can see what changed.
 - Use relative paths from the repo root for any repo file you read; the plan file path above is absolute.
