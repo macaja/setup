@@ -277,7 +277,7 @@ let verification = null;
 if (findings.length > 0) {
   phase('Verify');
   verification = await agent(
-    `You are the skeptic of an adversarial review. Four reviewers were told to find faults in a plan, so some of their findings are invented. Check every finding yourself and keep only the ones that hold.
+    `You are the skeptic of an adversarial review. ${active.length} reviewers were told to find faults in a plan, so some of their findings are invented. Check every finding yourself and keep only the ones that hold.
 
 ${target}
 ${designDocs.length > 0 ? `\n${designDocsBlock}\n` : ''}
@@ -377,7 +377,7 @@ Rules:
 - Resolve each finding below by editing the plan file directly (Read, then Edit). Fix every blocker; fix a major when the fix is clear from the finding.
 - Preserve the plan's structure, language and any "decisiones acordadas"/"agreed decisions": those are user decisions, never change them.
 - When removing a part resolves a finding as well as adding one would, remove it. Read the Vision section of AGENTS.md at the repo root, when there is one, before you add anything to the plan.
-- If a finding needs a decision only the user can make, skip it with the reason "needs user decision: ...".
+- If a finding needs a decision only the user can make, skip it with the reason "needs user decision: ...". A finding that says the plan covers less than the problem always needs one: never grow the plan's scope yourself.
 - For each edit, return the plan text before and after, so the user can see what changed.
 - Use relative paths from the repo root for any repo file you read; the plan file path above is absolute.
 
