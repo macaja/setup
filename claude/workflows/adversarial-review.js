@@ -47,7 +47,7 @@ const models = {
 // so the skeptic's opinion can explain the verdict but never contradict it.
 const SEVERITIES = ['blocker', 'major', 'minor', 'nit'];
 const SEVERITY_RULES = `Severity, pick exactly one:
-- blocker: building the plan as written fails, builds the wrong thing, contradicts the design, breaks something that works today, or makes the platform depend on one model, customer or data provider against a goal in the Vision section of AGENTS.md.
+- blocker: building the plan as written fails, builds the wrong thing, contradicts the design, breaks something that works today, or works against a goal in the Vision section of AGENTS.md.
 - major: the plan can go ahead, but this will cause a real defect, rework or a missing test unless the plan changes first; or the plan adds a mechanism, validation, flag, screen, compatibility path or abstraction its problem does not need, or builds something new where the repo already has one.
 - minor: worth fixing, small impact; a stale line number whose claim still holds is minor.
 - nit: wording or presentation only.`;
@@ -78,7 +78,7 @@ const FINDINGS_SCHEMA = {
           },
           failure: {
             type: 'string',
-            description: 'The concrete way it goes wrong if the plan is built as written; for surplus, the cost the extra part adds (a path to maintain, a model the platform now depends on, a duplicate that drifts)',
+            description: 'The concrete way it goes wrong if the plan is built as written; for surplus, the cost the extra part adds (a path to maintain, a dependency a Vision goal rules out, a duplicate that drifts)',
           },
           suggestedFix: { type: 'string' },
         },
@@ -162,7 +162,7 @@ const designDocsBlock =
 
 const commonRules = `Read each file once, in full, with the Read tool. Issue independent reads as parallel tool calls in one turn: every extra turn re-sends the whole context.
 Use relative paths from the repo root in every tool call, except for the plan file itself.
-Every finding needs evidence you can point at and a concrete failure. A defense against an input the contract makes impossible, a hypothetical with no realistic trigger, a style preference, or scope the plan does not touch is not a finding. Surplus or coupling that a goal in the Vision section of AGENTS.md rules out is a finding, never a style preference.
+Every finding needs evidence you can point at and a concrete failure. A defense against an input the contract makes impossible, a hypothetical with no realistic trigger, a style preference, or scope the plan does not touch is not a finding. Surplus, or a break with a goal in the Vision section of AGENTS.md, is a finding, never a style preference.
 Respect any "decisiones acordadas"/"agreed decisions" section: those are user decisions, never findings. The one exception: when a decision rests on a fact the code shows to be false, report that fact.
 ${SEVERITY_RULES}
 Do NOT edit any file. Return findings only. Your final output is consumed by a script, not a human.`;
@@ -202,13 +202,13 @@ ${commonRules}`,
   {
     key: 'surplus',
     run: true,
-    prompt: `You are reviewing an implementation plan for SURPLUS AND FIT WITH THE VISION. The other reviewers look for what the plan misses. You look for what the plan carries without need, and for what it ties to one model.
+    prompt: `You are reviewing an implementation plan for SURPLUS AND FIT WITH THE VISION. The other reviewers look for what the plan misses. You look for what the plan carries without need, and for what works against the repo's vision.
 
 ${target}
 
 Read AGENTS.md at the repo root first. When it has a "## Vision" section, its goals are your standard. Then read the code the plan touches. Look for:
 - Surplus: a validation, flag, option, screen, abstraction, compatibility path or second mechanism that the problem in front of the plan does not need. Say what to remove, and show that the plan still solves its problem without it.
-- Coupling: anything that makes the platform know about one model, customer or data provider, when it belongs in that model or outside the app.
+- Vision: anything that works against a goal in the Vision section of AGENTS.md. Quote the goal.
 - Reinvention: a new pattern, library, helper, mock or term where the repo already has one. Cite the existing one by file:line.
 - Placement: code put in a shared package when it has one consumer.
 - Under-sizing: a plan that covers only today's request when the problem it describes is bigger.
@@ -285,7 +285,7 @@ For each finding:
 - Check its evidence against the repo, the design docs and the plan. Read the source; do not trust the reviewer's quote.
 - Default to refuted. Keep it only when the evidence holds and the failure it describes can happen.
 - Refute a defense against an input the contract makes impossible, a hypothetical with no realistic trigger, a style preference, a re-opened decision from an "agreed decisions" section, and scope the plan does not touch.
-- Surplus or coupling that a goal in the Vision section of AGENTS.md rules out is never a style preference. Keep a surplus finding when the plan still solves its problem without the part it names.
+- Surplus, or a break with a goal in the Vision section of AGENTS.md, is never a style preference. Keep a surplus finding when the plan still solves its problem without the part it names.
 - When one finding asks to add a defense and another asks to remove the same part, judge them against the Vision goals and keep one.
 - When two findings describe the same fault, keep the better one and mark the other with duplicateOf.
 - Set finalSeverity for each kept finding. You may raise or lower the reviewer's severity.
