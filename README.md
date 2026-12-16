@@ -106,10 +106,16 @@ subagents:
 
 - `plan-feature.js` writes an implementation plan for a feature branch. It
   gives the plan to `adversarial-review` only when you pass `review: true`.
-- `adversarial-review.js` tries to break a plan or a GitHub issue. Three
-  lenses look for faults: alignment with the tech design, the real code, and
-  the risk that it fails once built. A skeptic checks each finding and drops
-  the invented ones. The result gives each finding a severity (blocker, major,
+- `adversarial-review.js` tries to break a plan or a GitHub issue. Four
+  lenses look for faults: alignment with the tech design, the claims the plan
+  makes about the repo and the outside world (costs, limits, counts), the risk
+  that it fails once built, and the part the plan does not need. A cheap
+  triage reads the plan and starts a security lens only when the plan changes
+  something security depends on; pass `security: "always"` or `"never"` to
+  skip the triage. An open security question keeps the verdict at
+  pass-with-fixes or worse.
+  Each suggested fix prefers the most impact with the least code. A skeptic
+  checks each finding and drops the invented ones. The result gives each finding a severity (blocker, major,
   minor, nit) and a verdict: pass, pass-with-fixes, blocked or incomplete.
   With `fix: true`, it also corrects the plan file.
 - `review-loop.js` is the shared loop of review, fix and review again. Other
